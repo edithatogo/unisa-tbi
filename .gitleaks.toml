@@ -1,0 +1,19 @@
+title = "unisa-tbi gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Historical generic-api-key false positives in notebook metadata and a
+# deleted editor task file. Other rules and paths remain scanned.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Historical notebook and editor-task false positives"
+paths = [
+  '''(^|/)\.vscode/tasks\.json$''',
+  '''(^|/)eda/Initial EDA 16-04-2020\.ipynb$''',
+  '''(^|/)notebooks/model building\.ipynb$''',
+  '''(^|/)test/pecarn/balancing data\.ipynb$''',
+  '''(^|/)test/pecarn/variable selection\.ipynb$''',
+]
