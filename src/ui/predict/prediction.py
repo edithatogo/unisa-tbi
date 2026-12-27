@@ -1,5 +1,6 @@
 from os import path
 import pickle
+import re
 import pandas as pd
 from flask_wtf import FlaskForm
 from wtforms import FormField
@@ -22,9 +23,16 @@ class Prediction:
 
     def __init__(self, model, caseform: CaseForm):
 
-        # pick and load the requested model
-        self.model_file = path.join(ARTIFACTS_DIR, model + '.pkl')
-        self.pipeline = pickle.load(open(self.model_file, 'rb'))
+        # Validate model identifier and enforce containment inside ARTIFACTS_DIR
+        if not isinstance(model, str) or model.startswith(".") or not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+            raise ValueError("Invalid model name.")
+        base_dir = path.realpath(ARTIFACTS_DIR)
+        candidate = path.realpath(path.join(base_dir, f"{model}.pkl"))
+        if path.commonpath([base_dir, candidate]) != base_dir:
+            raise ValueError("Invalid model path.")
+        self.model_file = candidate
+        with open(self.model_file, 'rb') as fh:
+            self.pipeline = pickle.load(fh)
 
         # create the inputs
         self.df = self._load_features_from_caseform(caseform)
